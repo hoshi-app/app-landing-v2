@@ -9,7 +9,6 @@
 ```bash
 npm run dev       # Vite на http://127.0.0.1:5173/
 npm run build     # site/ -> dist/: клиентский бандл + предрендер HTML
-npm run deploy    # build + verify + push dist/ в ветку pages (GitHub Pages)
 npm run preview   # dist/ на http://127.0.0.1:4174/
 npm run verify    # бюджеты, картинки, мета, якоря, предрендер — без браузера
 npm run shoot     # кадры и замеры в браузере, с порогами
@@ -35,9 +34,8 @@ PRERENDER=0 npm run build  # только клиентский бандл (от�
 
 Печатает вес html/css/js и шрифтов одной таблицей — по этим числам сравнивают версии.
 
-В конце в `dist/` кладутся два файла для GitHub Pages: `CNAME` (`hoshi.tv`) и `.nojekyll`.
-Они появляются при любой сборке, включая `PRERENDER=0`, потому что ветка `pages`
-перезаписывается целиком, а без `CNAME` Pages снимает домен.
+В конце в `dist/` кладутся два служебных файла для GitHub Pages: `CNAME` (`hoshi.tv`) и
+`.nojekyll`. Они появляются при любой сборке, включая `PRERENDER=0`.
 
 Отдельно про Windows: песочница DSH оставляет на дереве проекта метку «низкий уровень
 целостности», и `esbuild.exe` из `node_modules` больше не может удалить свой временный
@@ -45,20 +43,6 @@ PRERENDER=0 npm run build  # только клиентский бандл (от�
 стереть `dist/`. Поэтому `build.mjs` держит `TMP`/`TEMP` внутри проекта (`.tmp/`, он в
 `.gitignore`). Метку при желании снимает `icacls "C:\dev\app-landing" /setintegritylevel
 (OI)(CI)M /T` — тогда обычные `vite` и `npm run dev` тоже работают без обходов.
-
-## `deploy.mjs` — публикация в ветку pages
-
-```bash
-npm run deploy
-```
-
-Собирает сайт, гоняет `verify` и выкладывает `dist/` в ветку `pages` (GitHub Pages
-настроен на неё, корень). Ветка одноразовая: каждый деплой — это `git push --force`
-нового коммита, история сайта не сохраняется, история проекта живёт в `main`.
-
-Копия сборки делается во временный `.pages/` (в `.gitignore`), а не в `dist/`: иначе `.git`
-оказался бы внутри сборки, которую Vite при следующем запуске стирает. В CI тот же результат
-даёт `.github/workflows/pages.yml`.
 
 ## `fetch-reactbits.mjs` — вендоринг компонентов
 

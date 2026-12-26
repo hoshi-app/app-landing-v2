@@ -54,8 +54,7 @@ if (process.platform === 'win32') {
 /* Клиентская сборка: site/ -> dist/ ровно так, как описано в vite.config.js. */
 await build({ logLevel: 'warn' });
 
-/* GitHub Pages отдаёт ветку pages целиком, поэтому два служебных файла должны
-   ехать в самой сборке: CNAME держит домен (без него Pages снимает hoshi.tv),
+/* Два служебных файла едут в самой сборке: CNAME фиксирует домен hoshi.tv,
    .nojekyll выключает Jekyll — он не нужен статике и только переписывает URL. */
 await fs.writeFile(path.join(DIST, 'CNAME'), 'hoshi.tv\n', 'utf8');
 await fs.writeFile(path.join(DIST, '.nojekyll'), '', 'utf8');

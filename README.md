@@ -38,40 +38,28 @@ npm run brand      # logo.svg, favicon.*, apple-touch-icon.png
 
 ## Публикация
 
-Сайт — статика без серверной части. GitHub Pages отдаёт её из **ветки `pages`**, каталог
-`/(root)`; домен — `hoshi.tv`.
+Сайт — статика без серверной части. GitHub Pages публикует её через GitHub Actions;
+домен — `hoshi.tv`.
 
 | Что | Где |
 |---|---|
 | Источники, история, PR | ветка `main` |
-| Опубликованный сайт | ветка `pages`, корень |
-| Настройки Pages | Settings → Pages → *Deploy from a branch* → `pages` / `/(root)` |
+| Сборка и публикация | `.github/workflows/pages.yml` → `actions/deploy-pages` |
+| Настройки Pages | Settings → Pages → *Source: GitHub Actions* |
 | Домен | Custom domain `hoshi.tv`, после выпуска сертификата — *Enforce HTTPS* |
 
-Ветка `pages` — одноразовый артефакт: каждый деплой перезаписывает её целиком. Руками в
-ней ничего не правится, история живёт в `main`.
-
-### Два способа выложить
-
-```bash
-npm run deploy     # локально: build -> verify -> force push dist/ в pages
-```
-
-Или просто пуш в `main`: `.github/workflows/pages.yml` собирает сайт на раннере, гоняет
-`verify` и выкладывает `dist/` в `pages` тем же способом. Workflow можно запустить и
-вручную из вкладки Actions (`workflow_dispatch`) — например, чтобы опубликовать уже
-смерженный `main`, не делая пустой коммит.
-
-CI намеренно не использует `actions/deploy-pages`: он требует источник «GitHub Actions»
-и снял бы настройку «ветка `pages`», на которой держится домен.
+Пуш в `main` запускает `.github/workflows/pages.yml`: он собирает сайт на раннере,
+гоняет `npm test`, `npm run build` и `npm run verify`, затем выкладывает `dist/` через
+`actions/deploy-pages`. Workflow можно запустить и вручную из вкладки Actions
+(`workflow_dispatch`) — например, чтобы опубликовать уже смерженный `main`, не делая
+пустой коммит.
 
 ### Что сборка добавляет для Pages
 
-`npm run build` кладёт в `dist/` два служебных файла — без них публикация ломается:
+`npm run build` кладёт в `dist/` два служебных файла:
 
-- `CNAME` с `hoshi.tv`. Ветка `pages` перезаписывается целиком, и без этого файла GitHub
-  снимает домен с сайта: Pages читает домен именно из `CNAME` в опубликованной ветке.
-- `.nojekyll`. Выключает Jekyll: статике он ничего не добавляет, а файлы с `_` в имени
+- `CNAME` с `hoshi.tv` — фиксирует домен в самой сборке.
+- `.nojekyll` — выключает Jekyll: статике он ничего не добавляет, а файлы с `_` в имени
   его обработка игнорирует.
 
 Пути в сборке относительные (`base: './'` в `vite.config.js`), поэтому один и тот же
@@ -376,11 +364,10 @@ site/                        точка входа Vite
     hooks/                   usePrefersReducedMotion
     styles/                  base.css (токены, шрифт) и sections.css
     reactbits/               вендоренные компоненты react-bits + LICENSE.md + SOURCE.json
-.github/workflows/pages.yml  сборка и публикация dist/ в ветку pages
+.github/workflows/pages.yml  сборка и публикация dist/ через GitHub Pages
 tools/
   build.mjs                  site/ -> dist/ + предрендер + CNAME/.nojekyll
   changelog.mjs              читает site/src/data/changelog/*.md (front-matter + markdown)
-  deploy.mjs                 build -> verify -> push dist/ в pages
   serve.mjs, verify.mjs, shoot.mjs, og.mjs   раздача, проверки, кадры, og.jpg
   fetch-reactbits.mjs, prepare-screens.py, fetch-posters.py, make-brand.py
 vite.config.js               root: site, base: './', dist снаружи
